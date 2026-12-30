@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0F1A">
+<title>Quant: live risk models · Bradley Kakiz</title>
+<meta name="description" content="Interactive risk models that run in your browser: volatility skew, gamma squeezes, the carry trade, value at risk, simulation and more.">
+<meta property="og:title" content="Quant: live risk models · Bradley Kakiz">
+<meta property="og:description" content="Move a slider and see what a simple risk number hides.">
+<meta property="og:image" content="https://bradleykakiz.com/img/web-quant.jpg">
+<meta property="og:url" content="https://bradleykakiz.com/quant.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bradleykakiz.com/quant.html">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/quant.css">
+<script src="js/slide.js"></script>
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">Bradley Kakiz</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="signalnorth.html">SignalNorth</a>
+      <a class="active" aria-current="page" href="quant.html">Quant</a>
+      <a href="case/">The case</a>
+      <a href="./#contact">Contact</a>
+      <a class="btn btn-navy" href="cv/Bradley-Kakiz-CV.pdf" target="_blank" rel="noopener">Check my CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="hero p-hero">
+  <div class="wrap one">
+    <div class="hero-text">
+    <h1>When does a simple risk number hide the real danger?</h1>
+    <p class="lede">Move any slider and every chart is worked out again in your browser. Each one shows what the usual number says, and what it leaves out.</p>
+    <div class="btns">
+      <a class="btn btn-white" href="research/simple-risk-number.html">Read the paper</a>
+      <a class="btn btn-ghost" href="https://signalnorth.onrender.com/#risk" target="_blank" rel="noopener">Use real tickers in SignalNorth</a>
+    </div>
+    </div>
+  </div>
+</section>
+<section class="quant">
+  <div class="q-tabs" role="tablist" aria-label="Models">
+    <button type="button" role="tab" data-key="hidden">Hidden risks</button>
+    <button type="button" role="tab" data-key="risk">Portfolio risk</button>
+    <button type="button" role="tab" data-key="sure">How sure?</button>
+  </div>
+  <div class="q-bar"><span>For learning: illustrative inputs and made-up prices. No forecasts, not advice.</span><button type="button" id="reset">Reset</button></div>
+  <div id="quant"><noscript>These models run in your browser and need JavaScript.</noscript></div>
+  <p class="note">The browser code is checked against SignalNorth's Python engines, number by number. The live app takes real tickers and writes the same models as Excel workbooks. Built with help from Claude (AI).</p>
+</section>
+</main>
+
+<footer class="contact slim">
+  <div class="wrap">
+    <p>© 2026 Bradley Kakiz <a href="./">Back to home</a> <a class="next" href="case/">Next page: The case</a></p>
+  </div>
+</footer>
+<script src="js/charts.js" defer></script>
+<script src="js/quant.js" defer></script>
+<script src="js/quant-view.js" defer></script>
+<script src="js/quant-data.js" defer></script>
+<script src="js/quant-page.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

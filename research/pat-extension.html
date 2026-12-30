@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0F1A">
+<title>Making a portfolio library trade · Bradley Kakiz</title>
+<meta name="description" content="Fees, rebalancing and tested value at risk added to the UVic Quant Club’s open-source portfolio library.">
+<meta property="og:title" content="Making a Portfolio Library Trade">
+<meta property="og:description" content="Fees, rebalancing and tested value at risk added to the UVic Quant Club’s open-source portfolio library.">
+<meta property="og:image" content="https://bradleykakiz.com/img/og-card.jpg">
+<meta property="og:url" content="https://bradleykakiz.com/research/pat-extension.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bradleykakiz.com/research/pat-extension.html">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/paper.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Making a Portfolio Library Trade", "author": [{"@type": "Person", "name": "Bradley Kakiz"}], "datePublished": "2026-12", "url": "https://bradleykakiz.com/research/pat-extension.html"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the paper</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../">Bradley Kakiz</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="../">Home</a>
+      <a href="../signalnorth.html">SignalNorth</a>
+      <a href="../quant.html">Quant</a>
+      <a href="../case/">The case</a>
+      <a href="../#contact">Contact</a>
+      <a class="btn btn-navy" href="../cv/Bradley-Kakiz-CV.pdf" target="_blank" rel="noopener">Check my CV</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="tex-page">
+<nav class="contents" aria-label="Contents of the paper"><details open><summary>Contents</summary><ol><li><a href="#what-the-library-has-and-what-it-lacks">1 What the Library Has and What It Lacks</a></li><li><a href="#trading-when-every-trade-costs-money">2 Trading When Every Trade Costs Money</a></li><li><a href="#is-a-value-at-risk-right">3 Is a Value at Risk Right?</a></li><li><a href="#the-metrics">4 The Metrics</a></li><li><a href="#example-shares-oil-and-cash">5 Example: Shares, Oil and Cash</a></li><li><a href="#how-to-use-it">6 How to Use It</a></li><li><a href="#limits">7 Limits</a></li><li><a href="#references">References</a></li></ol></details><a class="btn btn-outline" href="PAT-Extension-Write-Up.pdf" target="_blank" rel="noopener">Download the PDF</a></nav>
+<article class="tex">
+<header><h1>Making a Portfolio Library Trade</h1>
+<p class="sub">An Extension of PAT-Analytics: Fees, Rebalancing and Tested Risk</p>
+<p>Bradley Kakiz</p>
+<p>December 2026</p></header>
+<section class="abstract"><h2>Abstract</h2>
+<p>PAT-Analytics is a Python library by the University of Victoria’s Quant Club. It can hold a portfolio and measure its risk, but it cannot yet trade, charge fees or check a risk forecast. This extension adds those parts and leaves the library unchanged. We solve for the trades when the fee depends on the trades, and prove that there is exactly one answer. We turn the club’s guide to portfolio metrics into code. Then we run one mix of shares, oil and cash from 1999 to 2018. Rebalancing cut the largest fall from 54% to about 41%. Daily rebalancing was the best choice without fees and the worst with a fee of 1%. None of three common value-at-risk forecasts was right at the 99% level.</p>
+</section>
+<p><strong>AI Declaration.</strong> Claude (AI) wrote the code of the extension and helped write this paper. The author chose the topic and the direction of the work, and wrote the metrics guide that Section 4 is based on when he was with the club. The library is the work of its own authors [1].</p>
+<h2 data-number="1" id="what-the-library-has-and-what-it-lacks"><span class="header-section-number">1</span> What the Library Has and What It Lacks</h2>
+<p>We use the version of the library that was current in December 2026. Its design documents describe rebalancing, fees, beta and Sharpe ratios. Table 1 shows where the code stands and what the extension adds.</p>
+<div class="tbl" tabindex="0" role="group" aria-label="Table 1"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>In the library</strong></th>
+<th style="text-align: left;"><strong>In the extension</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">The function that turns target weights into shares has no body, so a strategy that trades stops with an error.</td>
+<td style="text-align: left;">Trades to target weights on daily, weekly, monthly, quarterly or yearly dates.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fees are marked as still to do. A formula for them exists in a file that cannot be loaded.</td>
+<td style="text-align: left;">Fees in every trade, solved exactly.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A strategy is shown the price of the day it trades on.</td>
+<td style="text-align: left;">A strategy sees prices up to the day before.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Value at risk takes a window and does not use it. Returns of longer periods are added.</td>
+<td style="text-align: left;">A forecast for each day from its own window, and two tests of the forecasts. Returns are compounded.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total return is the only performance number.</td>
+<td style="text-align: left;">Volatility, Sharpe, Sortino, Treynor, alpha, beta, <math><msup><mi>R</mi><mn class="tml-med-pad">2</mn></msup></math> and the largest fall.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No simulation.</td>
+<td style="text-align: left;">Monte Carlo from blocks of past days.</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 1:</strong> The library and the extension.</p>
+<p>Without trades and fees, the extension gives the same numbers as the library. That is one of its tests.</p>
+<h2 data-number="2" id="trading-when-every-trade-costs-money"><span class="header-section-number">2</span> Trading When Every Trade Costs Money</h2>
+<p>Let <math><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow></math> be the money held in asset <span class="nb"><math><mi>i</mi></math>,</span> <math><mrow><mi>V</mi><mo>=</mo><mo movablelimits="false">∑</mo><msub><mi>h</mi><mi>i</mi></msub></mrow></math> the total, <math><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow></math> the target weights with <span class="nb"><math><mrow><mo movablelimits="false">∑</mo><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow></math>,</span> and <math><msub><mi>c</mi><mi>i</mi></msub></math> the fee, as a share of the money traded. We want to end at <span class="nb"><math><mrow><msub><mi>w</mi><mi>i</mi></msub><mi>W</mi></mrow></math>,</span> where <math><mi>W</mi></math> is what is left after fees. But the fees depend on the trades, and the trades depend on <span class="nb"><math><mi>W</mi></math>:</span></p>
+<div class="eqn" id="f"><span class="disp"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>W</mi><mo>+</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></mrow><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><mi>|</mi><msub><mi>w</mi><mi>i</mi></msub><mi>W</mi><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><mi>|</mi><mo>−</mo><mi>V</mi><mo>=</mo><mn>0.</mn></mrow></math></span><span>(1)</span></div>
+<div class="thm">
+<p><strong>Theorem 1</strong>.  <em>If <span class="nb"><math><mrow><mn>0</mn><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub><mo>&lt;</mo><mn>1</mn></mrow></math>,</span> then (<a href="#f">1</a>) has exactly one solution, and it lies in <span class="nb"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>V</mi><mo form="postfix" stretchy="false">]</mo></mrow></math>.</span> Newton’s method started at <math><mi>V</mi></math> reaches it in finitely many steps.</em></p>
+</div>
+<div class="pf">
+<p class="rag"><em>Proof.</em> <math><mi>f</mi></math> is continuous and made of straight pieces, and each piece has a slope of at least <span class="nb"><math><mrow><mn>1</mn><mo>−</mo><mo movablelimits="false">∑</mo><msub><mi>c</mi><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></math>.</span> So <math><mi>f</mi></math> increases, and has at most one zero. Next, <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo movablelimits="false">∑</mo><msub><mi>c</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo><mi>V</mi><mo>&lt;</mo><mn>0</mn></mrow></math> and <span class="nb"><math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>V</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo movablelimits="false">∑</mo><msub><mi>c</mi><mi>i</mi></msub><mi>|</mi><msub><mi>w</mi><mi>i</mi></msub><mi>V</mi><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><mi>|</mi><mo>≥</mo><mn>0</mn></mrow></math>,</span> so there is one, in <span class="nb"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>V</mi><mo form="postfix" stretchy="false">]</mo></mrow></math>.</span> Finally, <math><mi>f</mi></math> is convex, as a sum of convex functions. A line that touches a convex function lies below it. So a Newton step from the right of the zero never jumps over it, and the steps go down towards it. A step taken from the piece that holds the zero lands on it exactly. A step from any other piece leaves that piece, and never returns. There are at most <math><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math> pieces for <math><mi>n</mi></math> assets. ◻</p>
+</div>
+<p>The club’s formula solves the same equation after guessing once which assets will be bought and which sold. The guess can be wrong for an asset that is almost on target, because paying the fee lowers every target. In our trials with ten assets and a fee of 1%, that happened in about 3 of 100 trades. The error was below 0.001% of the portfolio, so the reason to prefer the exact method is not money: it needs no guess and it is always right.</p>
+<h2 data-number="3" id="is-a-value-at-risk-right"><span class="header-section-number">3</span> Is a Value at Risk Right?</h2>
+<p class="rag">A 99% value at risk is a promise: the loss will be larger on 1 day in 100. We make a forecast for each day from the 500 days before it, in three ways. <em>Historical</em> takes the 99th percentile of those losses. <em>Normal</em> uses their mean and standard deviation, as in the club’s guide. <em>Weighted</em> uses a deviation <math><msub><mi>σ</mi><mi>t</mi></msub></math> in which recent days count most, <math><mrow><msubsup><mi>σ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>=</mo><mrow></mrow></mrow></math><wbr><math><mrow><mn>0.94</mn><mspace width="0.1667em"></mspace><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo>+</mo><mn>0.06</mn><mspace width="0.1667em"></mspace><msubsup><mi>r</mi><mi>t</mi><mn class="tml-sml-pad">2</mn></msubsup></mrow></math> [2].</p>
+<p>Call a day a <em>hit</em> if the loss passes the forecast. If the promise is kept, hits are independent and each has chance <span class="nb"><math><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi>%</mi></mrow></math>.</span> So the number of hits in <math><mi>n</mi></math> days has expected value <math><mrow><mi>n</mi><mi>α</mi></mrow></math> and variance <span class="nb"><math><mrow><mi>n</mi><mi>α</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>.</span> Kupiec’s test asks if the number is right [3]. Christoffersen’s asks if a hit is more likely right after another one [4]. The second matters because losses that come together are the ones that hurt.</p>
+<h2 data-number="4" id="the-metrics"><span class="header-section-number">4</span> The Metrics</h2>
+<p class="rag">The guide’s formulas are used as they stand, with two points made exact. Losses are positive numbers. And in the formula for the expected loss beyond the value at risk, <span class="nb"><math><mrow><mi>μ</mi><mo>−</mo><mi>σ</mi><mi>ϕ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>z</mi><mi>q</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>q</mi></mrow></math>,</span> the <math><mi>q</mi></math> in the denominator must be the share in the tail (1%) and not the confidence level (99%). The dividend yield is left out, because the example has no dividend data.</p>
+<h2 data-number="5" id="example-shares-oil-and-cash"><span class="header-section-number">5</span> Example: Shares, Oil and Cash</h2>
+<p>The mix is 40% S&amp;P 500, 20% Nasdaq, 10% oil and 30% cash, over 4,995 days from January 1999 to November 2018. The fee is 0.10% of each trade. The prices are index levels and a spot price, so dividends, interest on cash and the cost of storing oil are left out. The mix is our choice and not advice.</p>
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 2"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rebalanced</th>
+<th style="text-align: right;">Return</th>
+<th style="text-align: right;">Volatility</th>
+<th style="text-align: right;">Largest fall</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">Beta</th>
+<th style="text-align: right;"><math><msup><mi>R</mi><mn class="tml-med-pad">2</mn></msup></math></th>
+<th style="text-align: right;">Traded a year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Never</td>
+<td style="text-align: right;">4.2%</td>
+<td style="text-align: right;">16.6%</td>
+<td style="text-align: right;">54%</td>
+<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yearly</td>
+<td style="text-align: right;">4.7%</td>
+<td style="text-align: right;">13.0%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Quarterly</td>
+<td style="text-align: right;">4.7%</td>
+<td style="text-align: right;">13.2%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">12%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Monthly</td>
+<td style="text-align: right;">4.6%</td>
+<td style="text-align: right;">13.4%</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">21%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weekly</td>
+<td style="text-align: right;">4.8%</td>
+<td style="text-align: right;">13.5%</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">47%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Daily</td>
+<td style="text-align: right;">4.8%</td>
+<td style="text-align: right;">13.5%</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">103%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 2:</strong> Results a year, after fees. Beta and <math><msup><mi>R</mi><mn class="tml-med-pad">2</mn></msup></math> are against the S&amp;P 500. Traded: purchases and sales as a share of the portfolio.</p>
+<p><strong>Rebalancing changed the risk more than the return.</strong> Left alone, the mix drifted into whatever had gone up. Volatility was 16.6% instead of 13.4%, and the largest fall 54% instead of 41% (monthly). <math><msup><mi>R</mi><mn class="tml-med-pad">2</mn></msup></math> was 0.51 instead of 0.90, so its beta described it badly. The differences in return between the dates are small and have no order: monthly was the lowest. We read them as chance.</p>
+<p><strong>Fees decide how often is too often.</strong> Daily rebalancing trades 103% of the portfolio a year. Without fees it had the highest return, 4.9%. With a fee of 1% it had the lowest, 3.8%, against 4.7% for yearly (Figure 1, right).</p>
+<figure>
+<img src="pat-extension-files/fees.svg" alt="Chart. Left: the mix left alone and rebalanced monthly, with a fee of 0.10%. Right: return by rebalancing date and fee." width="1008" height="389" loading="lazy">
+<figcaption><strong>Figure 1:</strong> Left: the mix left alone and rebalanced monthly, with a fee of 0.10%. Right: return by rebalancing date and fee.</figcaption>
+</figure>
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 3"><table>
+
+<thead>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<th colspan="3" style="text-align: center;">Number of hits</th>
+<th colspan="3" style="text-align: center;">Chance of a hit after a</th>
+</tr><tr class="even">
+<th style="text-align: left;">Level</th>
+<th style="text-align: left;">Forecast</th>
+<th style="text-align: right;">Expected</th>
+<th style="text-align: right;">Actual</th>
+<th style="text-align: right;"><span class="nb"><math><mi>p</mi></math>-value</span></th>
+<th style="text-align: right;">calm day</th>
+<th style="text-align: right;">hit</th>
+<th style="text-align: right;"><span class="nb"><math><mi>p</mi></math>-value</span></th>
+</tr>
+</thead>
+<tbody>
+
+
+<tr class="odd">
+<td style="text-align: left;">95%</td>
+<td style="text-align: left;">Historical</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">244</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">4.8%</td>
+<td style="text-align: right;">15.6%</td>
+<td style="text-align: right;">below 0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">95%</td>
+<td style="text-align: left;">Normal</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">237</td>
+<td style="text-align: right;">0.404</td>
+<td style="text-align: right;">4.7%</td>
+<td style="text-align: right;">15.2%</td>
+<td style="text-align: right;">below 0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">95%</td>
+<td style="text-align: left;">Weighted</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">258</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">5.7%</td>
+<td style="text-align: right;">6.6%</td>
+<td style="text-align: right;">0.544</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">99%</td>
+<td style="text-align: left;">Historical</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">1.4%</td>
+<td style="text-align: right;">7.5%</td>
+<td style="text-align: right;">0.003</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">99%</td>
+<td style="text-align: left;">Normal</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">below 0.001</td>
+<td style="text-align: right;">2.1%</td>
+<td style="text-align: right;">8.9%</td>
+<td style="text-align: right;">below 0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">99%</td>
+<td style="text-align: left;">Weighted</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">below 0.001</td>
+<td style="text-align: right;">1.9%</td>
+<td style="text-align: right;">4.5%</td>
+<td style="text-align: right;">0.134</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 3:</strong> Tests of the forecasts over 4,494 days, monthly rebalancing. A small <span class="nb"><math><mi>p</mi></math>-value</span> means the promise was broken.</p>
+<p><strong>No forecast keeps the 99% promise.</strong> The historical one comes closest in number, with 67 hits against 45 expected. But its hits come together: the chance is 1.4% after a calm day and 7.5% after a hit. It reacts too late, as the left panel of Figure 2 shows for 2008. The weighted forecast reacts in days, and its hits show no clear clusters. But it assumes the bell curve, which has too few very bad days, and it has 89 hits. The two mistakes are different, and one would have to fix both: recent volatility <em>and</em> fatter tails.</p>
+<figure>
+<img src="pat-extension-files/risk.svg" alt="Chart. Left: daily losses of the mix and two 99% forecasts. Right: simulated change over 20 days; the bands hold 50%, 90% and 98% of the paths." width="1008" height="389" loading="lazy">
+<figcaption><strong>Figure 2:</strong> Left: daily losses of the mix and two 99% forecasts. Right: simulated change over 20 days; the bands hold 50%, 90% and 98% of the paths.</figcaption>
+</figure>
+<p><strong>Simulation.</strong> We draw 50,000 futures of 20 days from blocks of 10 past days, with all assets together. The 99% loss at the end is 9.0%, and the average loss beyond it 11.5%. The 99% loss at the <em>worst</em> close on the way is 10.8%. A fund with a loss limit should look at the last number.</p>
+<h2 data-number="6" id="how-to-use-it"><span class="header-section-number">6</span> How to Use It</h2>
+<pre><code>market = Market.from_csv([&quot;SPY.csv&quot;, &quot;AAPL.csv&quot;], date_col=&quot;epoch&quot;)    # the library
+mix = {&quot;SPY&quot;: 0.6, &quot;AAPL&quot;: 0.2, &quot;CASH&quot;: 0.2}
+portfolio = Portfolio(market, init_weight=pd.Series(mix))
+
+FeeBacktester(portfolio, market, FixedMix(mix, rebalance=&quot;M&quot;, fee=0.001)).run()
+MetricsReport(portfolio, market, benchmark=spy_returns).to_dict()
+RollingRisk(portfolio, market, window=500, level=0.99).backtest(&quot;weighted&quot;)</code></pre>
+<h2 data-number="7" id="limits"><span class="header-section-number">7</span> Limits</h2>
+<ul>
+<li><p>One mix and one period. The table describes 1999 to 2018 and does not say which date is best.</p></li>
+<li><p>Fees are a share of the trade. Fixed fees, taxes and price impact are not covered.</p></li>
+<li><p>Weights cannot be negative, and money cannot be borrowed.</p></li>
+<li><p>Simulated futures are made of past days, so they cannot contain a day worse than any in the sample.</p></li>
+</ul>
+<p>Fourteen tests come with the code. They check the fees against a separate root finder and against the club’s formula, that no forecast or decision uses its own day, and that the two risk tests raise a false alarm about 5% of the time.</p>
+<h2 class="unnumbered" id="references">References</h2>
+<p class="ref" id="ref-a"><span>[1]</span> <span>UVic Quant Club (2025). <em>PAT-Analytics</em>. MIT licence. github.com/Quant-Club-UVIC/pat-analytics.</span></p>
+<p class="ref" id="ref-b"><span>[2]</span> <span>J.P. Morgan and Reuters (1996). <em>RiskMetrics Technical Document</em>.</span></p>
+<p class="ref" id="ref-c"><span>[3]</span> <span>Kupiec, P. (1995). Techniques for verifying the accuracy of risk measurement models. <em>Journal of Derivatives</em>.</span></p>
+<p class="ref" id="ref-d"><span>[4]</span> <span>Christoffersen, P. (1998). Evaluating interval forecasts. <em>International Economic Review</em>.</span></p>
+
+</article>
+</main>
+<footer class="contact slim">
+  <div class="wrap">
+    <p>© 2026 Bradley Kakiz <a href="../#research">Back to research</a> <a class="next" href="simple-risk-number.html">Next paper: When does a simple risk number hide the real danger?</a></p>
+  </div>
+</footer>
+<script src="../js/paper.js" defer></script>
+</body>
+</html>

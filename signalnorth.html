@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0F1A">
+<title>SignalNorth: Excel financial models from SEC filings · Bradley Kakiz</title>
+<meta name="description" content="SignalNorth: a platform that builds formula-driven, auditable Excel financial models from SEC filings and deal terms.">
+<meta property="og:title" content="SignalNorth · Bradley Kakiz">
+<meta property="og:description" content="Formula-driven, auditable Excel financial models from SEC filings and deal terms. Try it live.">
+<meta property="og:image" content="https://bradleykakiz.com/img/web-startup.jpg">
+<meta property="og:url" content="https://bradleykakiz.com/signalnorth.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bradleykakiz.com/signalnorth.html">
+<link rel="icon" href="img/signalnorth.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/slide.js"></script>
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">Bradley Kakiz</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Home</a>
+      <a class="active" aria-current="page" href="signalnorth.html">SignalNorth</a>
+      <a href="quant.html">Quant</a>
+      <a href="case/">The case</a>
+      <a href="./#contact">Contact</a>
+      <a class="btn btn-navy" href="cv/Bradley-Kakiz-CV.pdf" target="_blank" rel="noopener">Check my CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="hero p-hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1 class="with-logo"><img src="img/signalnorth.svg" alt="" width="64" height="64">SignalNorth</h1>
+      <p class="lede">Financial models you can audit, line by line. Give it a ticker, a filing or a term sheet, and it builds a working Excel model in minutes instead of days.</p>
+      <div class="btns">
+        <a class="btn btn-white" href="https://signalnorth.onrender.com" target="_blank" rel="noopener">Try it live</a>
+        <a class="btn btn-ghost" href="#samples">Download sample models</a>
+        <a class="btn btn-ghost" href="#walkthrough">Watch the walkthrough</a>
+      </div>
+      <p class="wake-note">The live app runs on a small free server: the first load can take up to a minute while it wakes up.</p>
+    </div>
+    <figure class="hero-fig sheet">
+      <img src="img/excel-round.png" alt="The Round tab of the startup workbook: terms, ownership before and after, sources and uses" width="1626" height="1321">
+      <figcaption>A workbook it built: the startup model's funding round. Live formulas, colour coded.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap section why">
+  <div>
+    <h2>Why I built it</h2>
+    <div class="prose">
+      <p>I estimate that building a full company model by hand takes an analyst a couple of days: pulling figures from the 10-K, laying out the statements, linking the schedules, checking it balances. Most of that time is mechanical, and most model errors come from it.</p>
+      <p>SignalNorth does the mechanical part and shows its work. Every number traces to the filing or input it came from, every line of the model is a live Excel formula you can audit, and when a model can't be built correctly it stops and says exactly why. A few tables run the whole model many times over: those are worked out when the file is built, and each says so and says when it is out of date. It once caught an SEC figure for Visa that was years old, which is why it now checks for stale data.</p>
+      <p>I built SignalNorth with the help of Claude, an AI assistant made by Anthropic. Claude wrote most of the Python code, working from my instructions. I chose what each model does and how it is tested, and I reviewed the models, the numbers and the sources.</p>
+    </div>
+  </div>
+  <div>
+    <h3>How it's checked</h3>
+    <ul class="checks">
+        <li>Each model is worked out twice, in Excel and in Python, and the two must agree line by line</li>
+        <li>Every workbook recalculates in LibreOffice with zero error cells</li>
+        <li>For a listed company, operating income must equal the SEC filing in every year shown</li>
+        <li>Balance sheets balance every year, and every model has its own checks tab</li>
+        <li>Every figure read from a PDF shows its line, statement and page</li>
+        <li>Term sheets and annual reports fill the inputs, each value with its page</li>
+        <li>Every workbook has a Charts tab: bridges, tornado, margins and cash, all live</li>
+        <li>Professional colour coding: inputs blue, formulas black, links green</li>
+    </ul>
+    <p class="meta">14 model types, 8,000+ automated tests, and every assumption marked as one.</p>
+  </div>
+</section>
+
+<section id="walkthrough" class="wrap section">
+  <h2>Walkthrough</h2>
+  <video controls preload="metadata" poster="img/web-startup.jpg">
+    <source src="media/signalnorth-walkthrough.mp4" type="video/mp4">
+  </video>
+  <p class="note">The startup and growth equity models: fill in the terms, build, and read the summary; then the funding round in the Excel workbook.</p>
+</section>
+
+<section class="wrap section models">
+  <h2>The models</h2>
+  <p class="big">Three parts, each with its own question. Twelve models run in the live app; the two infrastructure models are on request.</p>
+    <section class="group">
+      <div><h3>Credit</h3><p>Will the lender be paid back?</p></div>
+      <dl class="rows">
+        <div class="row"><dt>Private credit</dt><dd>A loan package from the lender's side: the capital stack, a cash sweep, covenants with headroom, and the yield on each tranche.</dd></div>
+        <div class="row"><dt>Credit underwriting</dt><dd>Underwritten EBITDA, thousands of simulated paths through the loan, the chance of default, the loss if it happens, and the yield left after expected losses.</dd></div>
+        <div class="row"><dt>Credit portfolio</dt><dd>A book of loans in a bad year: expected loss, value at risk and expected shortfall, each loan's share of the worst losses, and concentration.</dd></div>
+      </dl>
+    </section>
+    <section class="group">
+      <div><h3>Asset</h3><p>What is it worth, and what does it return?</p></div>
+      <dl class="rows">
+        <div class="row"><dt>Full company model</dt><dd>Three statements, schedules, debt, cost of capital, DCF, sensitivities and three scenarios, from a ticker's SEC filings or an annual report PDF (US or Canadian). 13 tabs.</dd></div>
+        <div class="row"><dt>Leveraged buyout</dt><dd>Sources and uses, debt tranches with a cash sweep, covenants, dividend recap, management incentive pool, returns attribution.</dd></div>
+        <div class="row"><dt>Merger model</dt><dd>Accretion and dilution, purchase accounting with goodwill, synergies and a pro forma balance sheet. Share prices come from the market.</dd></div>
+        <div class="row"><dt>Growth equity</dt><dd>A minority stake with a convertible preference: primary and secondary, exit cases, the waterfall, returns and the value-creation bridge.</dd></div>
+        <div class="row"><dt>Startup</dt><dd>Product revenue and unit economics, a hiring plan, runway, the funding round with the option pool, and the venture capital method.</dd></div>
+        <div class="row"><dt>Venture capital</dt><dd>Rounds with an option-pool shuffle, SAFEs, the cap table after every round, and an exit waterfall with liquidation preferences.</dd></div>
+        <div class="row"><dt>Investment memo</dt><dd>Every deal and company model drafts an investment committee memo in Word: KPI callouts, the instrument, sources and uses, debt metrics and bank-style charts. The market, competition, risks, team and recommendation are left as prompts for the analyst.</dd></div>
+        <div class="row"><dt>Infrastructure</dt><dd>Project finance and regulated network models. Available to share on request.</dd></div>
+      </dl>
+    </section>
+    <section class="group">
+      <div><h3>Quant</h3><p>How much can it lose, and what does the simple number hide? <a href="quant.html">Try them in your browser</a></p></div>
+      <dl class="rows">
+        <div class="row"><dt>Portfolio risk</dt><dd>Type tickers and weights. Value at risk three ways, each tested on every past day; whose risk it is; what beta leaves out; the next days simulated; and what rebalancing costs.</dd></div>
+        <div class="row"><dt>Hidden risks</dt><dd>Seven places where one number hides the danger: volatility skew, gamma squeezes, contango and backwardation, the carry trade, negative convexity, leverage that feeds on calm (reflexivity and the Minsky moment), and payment for order flow.</dd></div>
+        <div class="row"><dt>How sure?</dt><dd>Value at risk is an estimate. The truth is chosen and a history drawn from it, so the error shows: the range of the estimate, the worst day, fitting by maximum likelihood, and what a backtest misses.</dd></div>
+      </dl>
+    </section>
+</section>
+
+<section class="band case">
+  <div class="wrap">
+    <h2>One company, two decisions</h2>
+    <div><p class="big">The same buyout, seen by the buyer and by the lender: would you invest, and would you lend?</p><a class="btn btn-navy" href="case/">See the case</a></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>What it looks like</h2>
+  <div class="gallery">
+    <figure>
+      <div class="frame"><img src="img/web-quant.jpg" alt="Model Builder on the Quant part, showing the Hidden risks charts" width="1600" height="1000" loading="lazy"></div>
+      <figcaption>Hidden risks: what each simple number says, and what it leaves out. Illustrative inputs, for learning.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/web-growth.jpg" alt="Model Builder with a growth equity summary" width="1600" height="1000" loading="lazy"></div>
+      <figcaption>Growth equity: the entry, returns by case and where the value came from.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/web-venture.jpg" alt="Model Builder with a venture capital summary" width="1600" height="1000" loading="lazy"></div>
+      <figcaption>Venture capital: rounds, SAFEs and an exit waterfall with liquidation preferences.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="samples" class="wrap section">
+  <h2>Download sample models</h2>
+  <p class="big">Open them in Excel; no install needed. Company models use real SEC data; deal terms and the startup, growth and venture examples are illustrative. Not investment advice.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Example</th><th class="r">File</th></tr></thead>
+      <tbody>
+        <tr><td>Growth equity</td><td class="ex">Software company, minority stake with a preference (illustrative)</td><td class="r"><a href="samples/SignalNorth-Growth-Equity.xlsx" download>.xlsx</a> <a href="samples/SignalNorth-Memo-Growth-Equity.docx" download>memo draft</a></td></tr>
+        <tr><td>Startup</td><td class="ex">Materials startup raising a Series A (illustrative)</td><td class="r"><a href="samples/SignalNorth-Startup.xlsx" download>Download .xlsx</a></td></tr>
+        <tr><td>Venture capital</td><td class="ex">Seed to Series B (illustrative)</td><td class="r"><a href="samples/SignalNorth-Venture-Capital.xlsx" download>Download .xlsx</a></td></tr>
+        <tr><td>Full company model</td><td class="ex">Microsoft (MSFT), statements from its SEC filings, December 2026</td><td class="r"><a href="samples/SignalNorth-Full-Model-MSFT.xlsx" download>.xlsx</a> <a href="samples/SignalNorth-Memo-MSFT.docx" download>memo draft</a></td></tr>
+        <tr><td>Leveraged buyout</td><td class="ex">YETI Holdings, from its SEC filings (hypothetical deal)</td><td class="r"><a href="case/">See the case</a> <a href="case/files/SignalNorth-Buyout-Sponsor.xlsx" download>.xlsx</a></td></tr>
+        <tr><td>Merger</td><td class="ex">Two made-up companies: adjusted earnings per share rise, but after fees the deal costs the buyer $35 million</td><td class="r"><a href="samples/SignalNorth-Merger-Example.xlsx" download>.xlsx</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">For developers: a <a href="https://github.com/BBradleyyy/BBradleyyy.github.io/tree/main/code">small code sample</a> is public; the full source is available on request.</p>
+</section>
+</main>
+
+<footer class="contact">
+  <div class="wrap">
+    <h2>Try it yourself, or get in touch and I'll walk you through it</h2>
+    <div class="btns">
+      <a class="btn btn-white" href="https://signalnorth.onrender.com" target="_blank" rel="noopener">Try it live</a>
+      <a class="btn btn-ghost" href="mailto:bradleykakiz@gmail.com">Get in touch</a>
+    </div>
+    <p>© 2026 Bradley Kakiz <a href="./">Back to home</a> <a class="next" href="quant.html">Next page: Quant</a></p>
+  </div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>

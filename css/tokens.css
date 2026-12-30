@@ -1,0 +1,17 @@
+/* The one palette of bradleykakiz.com. Colours are named here and nowhere else. */
+:root{
+  --paper:#FFFFFF;        /* page */
+  --mist:#F2F4F8;         /* quiet bands on the page */
+  --ink:#0E1B36;          /* text and headings */
+  --quiet:#4A5568;        /* small text */
+  --line:#D6DCE6;         /* hairlines */
+  --blue:#1550B5;         /* links, buttons, the main series in a chart */
+  --blue-soft:#B0C5E7;    /* the same blue, for the compared bars */
+  --gold:#F2C14E;         /* the point being made */
+  --copper:#C2571A;       /* second line in a chart on white */
+  --screen:#0A0F1A;       /* every dark area */
+  --screen-text:#F5F7FA; --screen-quiet:#9AA6B8; --screen-line:#26303F;
+  --up:#22AB6B; --down:#E5565B;   /* prices rising and falling */
+  --serif:'Source Serif 4',Georgia,serif; --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --h1:clamp(38px,4.7vw,60px); --h2:clamp(31px,3.6vw,46px); --title:clamp(24px,2.2vw,29px); --lead:clamp(19px,1.8vw,22px); --small:15px; --r:3px;
+}

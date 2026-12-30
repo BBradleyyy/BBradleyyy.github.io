@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0F1A">
+<title>When the cartel breaks: credit risk in oil lending · Bradley Kakiz</title>
+<meta name="description" content="What happens to a five-year loan to an oil producer when an OPEC+ deal collapses: 20,000 simulated price paths and the lender’s options.">
+<meta property="og:title" content="When the Cartel Breaks">
+<meta property="og:description" content="What happens to a five-year loan to an oil producer when an OPEC+ deal collapses: 20,000 simulated price paths and the lender’s options.">
+<meta property="og:image" content="https://bradleykakiz.com/img/cartel-breaks.jpg">
+<meta property="og:url" content="https://bradleykakiz.com/research/cartel-breaks.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bradleykakiz.com/research/cartel-breaks.html">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/paper.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "When the Cartel Breaks", "author": [{"@type": "Person", "name": "Bradley Kakiz"}], "datePublished": "2026-12", "url": "https://bradleykakiz.com/research/cartel-breaks.html"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the paper</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../">Bradley Kakiz</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="../">Home</a>
+      <a href="../signalnorth.html">SignalNorth</a>
+      <a href="../quant.html">Quant</a>
+      <a href="../case/">The case</a>
+      <a href="../#contact">Contact</a>
+      <a class="btn btn-navy" href="../cv/Bradley-Kakiz-CV.pdf" target="_blank" rel="noopener">Check my CV</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="tex-page">
+<nav class="contents" aria-label="Contents of the paper"><details open><summary>Contents</summary><ol><li><a href="#summary-of-findings">1 Summary of findings</a></li><li><a href="#setup">2 Setup</a></li><li><a href="#base-case">3 Base case</a></li><li><a href="#stress-tests">4 Stress tests</a></li><li><a href="#sec-capital">5 Capital, pricing and return</a></li><li><a href="#what-a-lender-should-do">6 What a lender should do</a></li><li><a href="#limits">7 Limits</a></li><li><a href="#use-of-ai">Use of AI</a></li><li><a href="#sources">Sources</a></li></ol></details><a class="btn btn-outline" href="When-the-Cartel-Breaks.pdf" target="_blank" rel="noopener">Download the PDF</a></nav>
+<article class="tex">
+<header><h1>When the Cartel Breaks</h1>
+<p class="sub">Credit risk in lending to an oil producer when OPEC+ deals collapse</p>
+<p>Bradley Kakiz</p><p>Independent project, extending the Math 377 group model of To, Closs-Riedel, Eccles and Kakiz [1]</p>
+<p>December 2026</p></header>
+<section class="abstract"><h2>Abstract</h2>
+<p>OPEC and OPEC+ deals broke three times between 1985 and Oct 2026 (Dec 1985, Nov 2014 and Mar 2020), and each time Brent fell by roughly half or more. We ask what that means for a lender to an oil producer. We add a credit layer to our group’s cartel model: break dates and price falls from data, a monthly Brent model, and an illustrative five-year senior secured loan to a producer whose costs come from the Dallas Fed Energy Survey. In the base case the five-year default probability is 20.4% and the expected loss is 6.1% of the loan, and 78% of defaults happen on price paths that contain a break. Three findings are robust. Breaks raise default risk by more than an equal amount of ordinary volatility (20.4% against 11.7%). Diversifying across 40 producers barely shrinks the worst losses, because every producer faces the same cartel. Sizing debt on a price below spot cuts risk the most when prices are high. Applying standard capital measures, the loan’s 9% rate does not pay for the capital a cartel break demands: RAROC is 4.3% with recovery that falls with the oil price. Two things are not robust. Three breaks give a break rate whose 95% interval allows a default probability from 9.4% to 42.9%. And mean reversion in Brent is not statistically established: with no mean reversion, or reversion to a fixed level, the default probability rises to about 58%. The base case is the price model that reproduces the historical default rate of 21.3%, but it does so by assuming prices keep rising at their 1987 to 2026 pace.</p>
+</section>
+<h2 data-number="1" id="summary-of-findings"><span class="header-section-number">1</span> Summary of findings</h2>
+<ul>
+<li><p><strong>Base case.</strong> Five-year default probability (PD) 20.4% (Monte Carlo standard error 0.28%), expected loss (EL) 6.1% of the loan, unexpected loss (UL) 12.1%, distance to break 0.53 standard deviations.</p></li>
+<li><p><strong>Breaks drive defaults.</strong> 30% of price paths contain a break, and they hold 78% of all defaults. PD is 53% on paths with a break and 6% on paths without one.</p></li>
+<li><p><strong>The break rate is uncertain.</strong> Three breaks in 41.8 years give 0.072 breaks a year with a 95% interval of 0.015 to 0.210, so PD could be anywhere from 9.4% to 42.9%.</p></li>
+<li><p><strong>The price model matters most.</strong> PD is 20.4% if prices revert to a rising trend, but about 58% with no mean reversion. Mean reversion passes a Dickey–Fuller test only after the two collapses are removed (p = 0.008, against 0.25 in the same test with them).</p></li>
+<li><p><strong>History agrees with the base case, loosely.</strong> A loan started every month from May 1987 to Oct 2021 on actual Brent defaults 21.3% of the time, but with only about 7 independent five-year windows the honest 95% interval is 1.5% to 64.9%.</p></li>
+<li><p><strong>At its 9% rate the loan does not earn its capital.</strong> With price-linked recovery the 40-loan portfolio needs economic capital of 55% of lending and returns 4.3% on it, against an assumed 15% hurdle. It would need a margin over funding of 9.9%, not 4.0%.</p></li>
+<li><p><strong>Portfolios do not diversify the tail.</strong> For 40 producers with price-linked recovery the 99% loss is 61.5% of lending with one shared price and still 52.2% when their month-to-month price shocks are unrelated, because breaks hit all of them at once.</p></li>
+</ul>
+<h2 data-number="2" id="setup"><span class="header-section-number">2</span> Setup</h2>
+<p><strong>The credit layer turns a cartel break into a price path and a price path into a default.</strong> Section <a href="#sec-link">2.1</a> links it to the group model, Sections <a href="#sec-breaks">2.2</a> to <a href="#sec-loan">2.4</a> build the three pieces, and Section <a href="#sec-defs">2.5</a> defines the loss measures.</p>
+<h3 data-number="2.1" id="sec-link"><span class="header-section-number">2.1</span> Link to the group cartel model</h3>
+<p><strong>The cartel model explains why deals break, but it explains only a small part of the price fall that follows.</strong> In the group model [<a href="#ref-src1">1</a>], Saudi Arabia leaves a deal once the deal pays it less than competing. At the 2019 calibration the deal OPEC+ can hold is cooperation <span class="nb"><math><mrow><mi>μ</mi><mo>=</mo><mn>0.07</mn></mrow></math>,</span> and we find that a demand fall of 9.25% or more pushes Saudi Arabia’s joining limit below that level, so the deal breaks. In the model, the deal ending moves the price from $57.04 to $55.66 (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>2.4%), and ending it after a 15% demand fall moves it to $49.17 (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>13.8%). The real falls after breaks were <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>48% to <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>67% (Table <a href="#tab-falls">1</a>). So the credit layer takes break dates and fall sizes from data and keeps the cartel model’s fall as the smallest stress case.</p>
+<h3 data-number="2.2" id="sec-breaks"><span class="header-section-number">2.2</span> Breaks and price falls</h3>
+<p><strong>Three breaks, each followed by a fall of roughly half or more.</strong> We count a break when the group stopped defending the price: Saudi Arabia giving up the swing-producer role in December 1985 [<a href="#ref-src4">4</a>], OPEC refusing to cut on 27 November 2014 [<a href="#ref-src5">5</a>], and the OPEC+ talks failing in March 2020 [<a href="#ref-src6">6</a>, <a href="#ref-src7">7</a>]. We measure each fall from the month before the break to the lowest month within two years (Figure <a href="#fig-brent">1</a>). Monthly Brent starts in May 1987 [<a href="#ref-src2">2</a>], so the 1985 event uses annual averages [<a href="#ref-src3">3</a>].</p>
+<div id="tab-falls">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 1"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Break</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">Low</th>
+<th style="text-align: right;">Fall</th>
+<th style="text-align: left;">Window</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Dec 1985</td>
+<td style="text-align: right;">$27.56</td>
+<td style="text-align: right;">$14.43</td>
+<td style="text-align: right;"><math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>47.6%</td>
+<td style="text-align: left;">annual averages, 1985 to 1986</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Nov 2014</td>
+<td style="text-align: right;">$87.43</td>
+<td style="text-align: right;">$30.70</td>
+<td style="text-align: right;"><math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>64.9%</td>
+<td style="text-align: left;">Oct 2014 to Jan 2016 (15 months)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mar 2020</td>
+<td style="text-align: right;">$55.66</td>
+<td style="text-align: right;">$18.38</td>
+<td style="text-align: right;"><math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>67.0%</td>
+<td style="text-align: left;">Feb 2020 to Apr 2020 (2 months)</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 1:</strong> Brent around each break, US$/bbl. The base fall is the average log fall, <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>60.7%, spread over 8 months (the middle of the two measured speeds).</p>
+</div>
+<figure id="fig-brent">
+<img src="cartel-breaks-files/f1_brent_breaks.png" alt="Chart. Monthly Brent. Shaded: the fall after each break in the monthly data." width="1500" height="640" loading="lazy">
+<figcaption><strong>Figure 1:</strong> Monthly Brent [<a href="#ref-src2">2</a>]. Shaded: the fall after each break in the monthly data.</figcaption>
+</figure>
+<h3 data-number="2.3" id="sec-price"><span class="header-section-number">2.3</span> Price model</h3>
+<p><strong>Monthly log Brent follows ordinary shocks plus breaks.</strong> With <span class="nb"><math><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math>,</span></p>
+<div class="eqn" id="eq1"><span class="disp"><span class="parts"><span class="line"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>t</mi></msub></mrow></math><math display="block" class="tml-display" style="display:block math;"><mrow><mrow></mrow><mo>=</mo><mi>a</mi><mo>+</mo><mi>c</mi><mspace width="0.1667em"></mspace><mi>t</mi><mo>−</mo><mi>κ</mi><mspace width="0.1667em"></mspace><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>σ</mi><mspace width="0.1667em"></mspace><msub><mi>ε</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>J</mi><mi>t</mi></msub><mo separator="true">,</mo></mrow></math></span> <math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>ε</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∼</mo><mi>N</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0,1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo></mrow></math></span></span></div>
+<p>where breaks arrive at rate <math><mi>λ</mi></math> a year and each adds a total log fall <math><mi>J</mi></math> spread over <math><mi>k</mi></math> months (<span class="nb"><math><msub><mi>J</mi><mi>t</mi></msub></math>).</span> The base case estimates <span class="nb"><math><mi>a</mi></math>,</span> <math><mi>c</mi></math> and <math><mi>κ</mi></math> on all of 1987 to 2026, so prices revert to a trend that rises 5.4% a year, with a half-life of 23 months. Its <math><mi>σ</mi></math> (30.8% a year) comes from the months outside the break falls, so the breaks are not counted twice. Section <a href="#sec-mr">4.5</a> tests this choice, and every headline is also shown without mean reversion.</p>
+<p><strong>Monte Carlo simulation.</strong> We simulate 20,000 monthly price paths over the five-year loan (Figure <a href="#fig-paths">2</a>), drawing the break dates and the ordinary shocks for each path, and run the loan on every path. After five years the median price is $90.97 in the base model and $49.47 under the random walk. The 5th percentile is $40.14 against $10.59. With mean reversion, prices recover after a break. Under the random walk they stay down, which is why that model defaults so much more.</p>
+<figure id="fig-paths">
+<img src="cartel-breaks-files/f8_mc_paths.png" alt="Chart. Simulated Brent over the loan from the 2019 start. Bands: share of the 20,000 paths. Red: sample paths that contain a break; grey: sample paths without one." width="1500" height="620" loading="lazy">
+<figcaption><strong>Figure 2:</strong> Simulated Brent over the loan from the 2019 start. Bands: share of the 20,000 paths. Red: sample paths that contain a break; grey: sample paths without one.</figcaption>
+</figure>
+<h3 data-number="2.4" id="sec-loan"><span class="header-section-number">2.4</span> The borrower and the loan</h3>
+<p><strong>The borrower is invented, but each input is tied to a published figure or tested.</strong> It is a US onshore oil producer that sells one unit of oil a month. Table <a href="#tab-borrower">2</a> lists the inputs. Costs are set as shares of the oil price when the loan starts, using the Dallas Fed Energy Survey of March 2025: existing wells need $41 a barrel to cover operating costs when WTI was $67.60 [<a href="#ref-src8">8</a>]. The lender sizes debt at 2.5 times a year’s EBITDAX, below the 3.0x to 3.75x leverage covenants in the filings we checked [<a href="#ref-src13">13</a>, <a href="#ref-src14">14</a>] and the usual 4.0x [<a href="#ref-src15">15</a>]. If cash flow cannot cover sustaining capital spending, the borrower spends less and output falls at the IEA’s first-year decline rate for tight oil without investment [<a href="#ref-src10">10</a>]. The loan defaults if its cash buffer runs out (payment default) or if at maturity debt exceeds 4.0 times trailing EBITDAX, so it cannot be refinanced.</p>
+<div id="tab-borrower">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 2"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Base</th>
+<th style="text-align: left;">Source or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Operating cost</td>
+<td style="text-align: left;">$41 at $67.60 WTI</td>
+<td style="text-align: left;">Dallas Fed, existing wells, Q1 2025 [<a href="#ref-src8">8</a>]; $43 in 2026 [<a href="#ref-src9">9</a>]; regions $26 to $45 [<a href="#ref-src8">8</a>]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sustaining capex</td>
+<td style="text-align: left;">$10 at $67.60 WTI</td>
+<td style="text-align: left;">our assumption (tested $5 to $20); new-well breakeven is $65 [<a href="#ref-src8">8</a>]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Output decline if capex stops</td>
+<td style="text-align: left;">35% a year</td>
+<td style="text-align: left;">IEA: tight oil falls more than 35% in a year [<a href="#ref-src10">10</a>]; conventional 5.6%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Debt / EBITDAX at start</td>
+<td style="text-align: left;">2.5x</td>
+<td style="text-align: left;">covenants 3.0x to 3.75x [<a href="#ref-src13">13</a>, <a href="#ref-src14">14</a>]; usual limit 4.0x [<a href="#ref-src15">15</a>]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Covenant, refinancing limit</td>
+<td style="text-align: left;">3.5x, 4.0x</td>
+<td style="text-align: left;">between the cited covenants; usual 4.0x [<a href="#ref-src15">15</a>]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Interest rate</td>
+<td style="text-align: left;">9%</td>
+<td style="text-align: left;">our assumption (tested 7% to 12%)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cash buffer</td>
+<td style="text-align: left;">25% of a year’s EBITDAX</td>
+<td style="text-align: left;">our assumption</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hedging</td>
+<td style="text-align: left;">50% of output, 24 months</td>
+<td style="text-align: left;">our assumption; lenders often require hedging [<a href="#ref-src15">15</a>]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Recovery after default</td>
+<td style="text-align: left;">70%</td>
+<td style="text-align: left;">first-lien average 71% in 2018 to 2020 [<a href="#ref-src12">12</a>]; reserve-based loans 81% in 2015 E&amp;P bankruptcies [<a href="#ref-src11">11</a>]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tenor, start</td>
+<td style="text-align: left;">5 years, Brent $64.36 (2019)</td>
+<td style="text-align: left;">2019 is the group model’s base year [<a href="#ref-src1">1</a>]</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 2:</strong> Borrower and loan. All prices in US$ per barrel.</p>
+</div>
+<h3 data-number="2.5" id="sec-defs"><span class="header-section-number">2.5</span> Loss, capital and pricing measures</h3>
+<p><strong>Three numbers summarize one loan, and four more turn a portfolio’s losses into capital, a price and a return.</strong> With PD the five-year default probability, LGD <math><mrow><mo>=</mo><mn>1</mn><mo>−</mo></mrow></math> recovery and EAD the amount lent:</p>
+<ul>
+<li><p class="rag"><strong>Expected loss</strong>, <math><mrow><mtext>EL</mtext><mo>=</mo><mrow></mrow></mrow></math><wbr><span class="nb"><math><mrow><mtext>PD</mtext><mrow><mspace width="0.222em"></mspace><mo>×</mo><mspace width="0.222em"></mspace></mrow><mtext>LGD</mtext><mrow><mspace width="0.222em"></mspace><mo>×</mo><mspace width="0.222em"></mspace></mrow><mtext>EAD</mtext></mrow></math>:</span> the average loss the lender should expect and price into the loan.</p></li>
+<li><p class="rag"><strong>Unexpected loss</strong>, <math><mrow><mtext>UL</mtext><mo>=</mo><mrow></mrow></mrow></math><wbr><span class="nb"><math><mrow><mtext>LGD</mtext><mrow><mspace width="0.222em"></mspace><mo>×</mo><mspace width="0.222em"></mspace></mrow><mtext>EAD</mtext><mo>×</mo><msqrt><mrow><mtext>PD</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>PD</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></msqrt></mrow></math>:</span> how far one loan’s loss can stray from EL (one standard deviation).</p></li>
+<li><p class="rag"><strong>Distance to break</strong>, <math><mrow><mtext>DtB</mtext><mo>=</mo><mrow></mrow></mrow></math><wbr><span class="nb"><math><mrow><mrow><mi>ln</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>/</mi><msub><mi>P</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>/</mi><mspace width="0.1667em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>σ</mi><msqrt><mi>T</mi></msqrt><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>:</span> how many standard deviations the price can fall before cash flow breaks.</p></li>
+</ul>
+<p>Here <math><msub><mi>P</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub></math> is the price at which operating cash flow just covers operating cost and interest, and <math><mi>T</mi></math> is five years. For a portfolio with loss <math><mi>L</mi></math> (a share of lending over five years):</p>
+<ul>
+<li><p><strong>Value at risk</strong>, <math><mrow><msub><mtext>VaR</mtext><mi>q</mi></msub><mo>=</mo></mrow></math> the <math><mi>q</mi></math>th percentile of <span class="nb"><math><mi>L</mi></math>:</span> the loss exceeded in only <math><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math> of paths.</p></li>
+<li><p class="rag"><strong>Expected shortfall</strong>, <math><mrow><msub><mtext>ES</mtext><mi>q</mi></msub><mo>=</mo><mrow></mrow></mrow></math><wbr><span class="nb"><math><mrow><mtext>E</mtext><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>L</mi><mo lspace="0.22em" rspace="0.22em" stretchy="false">|</mo><mi>L</mi><mo>≥</mo><msub><mtext>VaR</mtext><mi>q</mi></msub><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>:</span> the average loss in those worst paths, which sees how bad the tail is and not just where it starts.</p></li>
+<li><p class="rag"><strong>Economic capital</strong>, <math><mrow><mtext>EC</mtext><mo>=</mo><mrow></mrow></mrow></math><wbr><span class="nb"><math><mrow><msub><mtext>VaR</mtext><mrow><mn>99.9</mn><mi>%</mi></mrow></msub><mrow><mspace width="0.222em"></mspace><mo>−</mo><mspace width="0.222em"></mspace></mrow><mtext>EL</mtext></mrow></math>:</span> the cushion a lender holds for losses beyond what it prices in. We use the five-year loss, which is stricter than the one-year horizon banks use.</p></li>
+<li><p class="rag"><strong>Hazard rate and breakeven spread</strong>, <math><mrow><mi>h</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><mi>ln</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>PD</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>T</mi></mrow></math> and <span class="nb"><math><mrow><msub><mi>s</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo>=</mo><mi>h</mi><mo>×</mo><mtext>LGD</mtext></mrow></math>:</span> the yearly default intensity, and the yearly spread that just pays for expected loss.</p></li>
+<li><p class="rag"><strong>RAROC</strong>, <span class="nb"><math><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>f</mi><mo>−</mo><mtext>EL</mtext><mi>/</mi><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>/</mi><mspace width="0.1667em"></mspace><mtext>EC</mtext></mrow></math>:</span> the yearly return on the capital the loan uses, with <math><mi>r</mi></math> the loan rate and <math><mi>f</mi></math> the lender’s funding cost. The margin that earns a hurdle rate <math><mi>H</mi></math> is <span class="nb"><math><mrow><mtext>EL</mtext><mi>/</mi><mi>T</mi><mo>+</mo><mi>H</mi><mo>×</mo><mtext>EC</mtext></mrow></math>.</span></p></li>
+</ul>
+<p>With a fixed recovery of 70%, no portfolio can lose more than 30% of lending, and that cap distorts the tail measures (Section <a href="#sec-capital">5</a>). So we also use a <strong>price-linked recovery</strong>: 70% if oil is at or above its starting price at default, falling in a straight line to 21%, the average recovery in the 2015 E&amp;P bankruptcies [<a href="#ref-src11">11</a>], as the price falls to zero. This rule is our assumption; it joins two published recoveries.</p>
+<h2 data-number="3" id="base-case"><span class="header-section-number">3</span> Base case</h2>
+<p><strong>One loan in five defaults within five years, and most defaults follow a break.</strong> Over 20,000 simulated paths, PD is 20.4%: 12.0% from running out of cash and 8.4% from failing to refinance at maturity. EL is 6.1% of the loan over five years and UL is 12.1%. The break-even price is $44.73, 70% of the starting price, so the distance to break is 0.53 standard deviations. The leverage covenant is breached in 38% of paths. It is breached before 95% of defaults, a median of 12 months earlier, so it works as an early warning. Figure <a href="#fig-lev">3</a> shows the leverage paths: the median falls as the debt stays fixed and prices drift up, while defaulting paths jump through the covenant and the refinancing limit after a break.</p>
+<p>The estimate is stable. With 1,032 paths the 95% interval for PD is <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">±</mo></math>2.5%; with all 20,000 it is <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">±</mo></math>0.6% (Figure <a href="#fig-conv">4</a>). Simulation noise is far smaller than the uncertainty in the break rate or the price model.</p>
+<figure id="fig-lev">
+<img src="cartel-breaks-files/f10_leverage_paths.png" alt="Chart. Debt over trailing twelve-month EBITDAX, checked quarterly from month 12. Red: five sample paths that default." width="1200" height="600" loading="lazy">
+<figcaption><strong>Figure 3:</strong> Debt over trailing twelve-month EBITDAX, checked quarterly from month 12. Red: five sample paths that default.</figcaption>
+</figure>
+<figure id="fig-conv">
+<img src="cartel-breaks-files/f9_mc_convergence.png" alt="Chart. Monte Carlo convergence: the base-case PD as more paths are added, with its 95% interval." width="1200" height="580" loading="lazy">
+<figcaption><strong>Figure 4:</strong> Monte Carlo convergence: the base-case PD as more paths are added, with its 95% interval.</figcaption>
+</figure>
+<h2 data-number="4" id="stress-tests"><span class="header-section-number">4</span> Stress tests</h2>
+<h3 data-number="4.1" id="sec-rate"><span class="header-section-number">4.1</span> How often do breaks happen?</h3>
+<p><strong>Three events cannot pin down the break rate, and the default probability moves almost fourfold across its 95% interval.</strong> We treat breaks as a Poisson process and use the exact (Garwood) interval. Table <a href="#tab-rate">3</a> and Figure <a href="#fig-rate">5</a> show the result. Even with no breaks at all PD would be 6.0%.</p>
+<div id="tab-rate">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 3"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Break rate</th>
+<th style="text-align: right;">per year</th>
+<th style="text-align: right;">chance of a break in 5 years</th>
+<th style="text-align: right;">PD</th>
+<th style="text-align: right;">EL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">lower end, 95% interval</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">7%</td>
+<td style="text-align: right;">9.4%</td>
+<td style="text-align: right;">2.8%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lower end, 80% interval</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: right;">11.8%</td>
+<td style="text-align: right;">3.5%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">point estimate (3 in 41.8 years)</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">upper end, 80% interval</td>
+<td style="text-align: right;">0.160</td>
+<td style="text-align: right;">55%</td>
+<td style="text-align: right;">35.5%</td>
+<td style="text-align: right;">10.7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">upper end, 95% interval</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">65%</td>
+<td style="text-align: right;">42.9%</td>
+<td style="text-align: right;">12.9%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 3:</strong> Default risk across the uncertainty in the break rate.</p>
+</div>
+<h3 data-number="4.2" id="how-large-and-how-fast-is-the-fall"><span class="header-section-number">4.2</span> How large and how fast is the fall?</h3>
+<p><strong>Size matters far more than speed.</strong> Table <a href="#tab-fall">4</a> varies the fall from the cartel model’s <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>14% to the largest observed <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>67%, and its length from 1 to 18 months. Going from the smallest to the largest fall raises PD from about 8% to 23%. Spreading the base fall over 18 months instead of one lowers PD by only 3.3 percentage points, because the cash buffer and the hedges absorb the first months either way.</p>
+<div id="tab-fall">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 4"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Size of fall</th>
+<th style="text-align: right;">1 month</th>
+<th style="text-align: right;">8 months</th>
+<th style="text-align: right;">18 months</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">OPEC model: break after a 15% demand fall (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>14%)</td>
+<td style="text-align: right;">7.7%</td>
+<td style="text-align: right;">7.6%</td>
+<td style="text-align: right;">7.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">smallest observed break (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>48%)</td>
+<td style="text-align: right;">15.9%</td>
+<td style="text-align: right;">14.9%</td>
+<td style="text-align: right;">13.5%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">average of the three breaks (base) (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>61%)</td>
+<td style="text-align: right;">21.7%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">18.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">largest observed break (<math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>67%)</td>
+<td style="text-align: right;">24.9%</td>
+<td style="text-align: right;">23.5%</td>
+<td style="text-align: right;">21.5%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 4:</strong> Five-year PD by the size of the fall and the months it takes.</p>
+</div>
+<figure id="fig-rate">
+<img src="cartel-breaks-files/f2_pd_vs_rate.png" alt="Chart. Five-year PD against the break rate. Shaded: 95% interval for the rate." width="1300" height="680" loading="lazy">
+<figcaption><strong>Figure 5:</strong> Five-year PD against the break rate. Shaded: 95% interval for the rate.</figcaption>
+</figure>
+<h3 data-number="4.3" id="what-actually-happened-a-backtest-with-honest-intervals"><span class="header-section-number">4.3</span> What actually happened? A backtest with honest intervals</h3>
+<p><strong>On actual prices the loan defaults about as often as the base case says, but the history is too short to say much more.</strong> We start the same loan every month from May 1987 to Oct 2021 (414 loans) and run it on actual Brent. 88 default, a rate of 21.3% (Figure <a href="#fig-bt">6</a>). Treating the 414 loans as independent gives a 95% interval of 17.4% to 25.5%, but neighboring loans share almost the same five years of prices. The defaults bunch into 5 episodes: Jun 1993 to Nov 1996 (18 loans); Oct 1998 to Nov 1999 (11 loans); May 2013 to Jul 2013 (3 loans); May 2015 to Nov 2017 (51 loans); Nov 2019 to Nov 2020 (5 loans). Most come from the 2014 break. We therefore use only non-overlapping five-year windows, about 6.9 of them, averaged over every starting month, and an exact (Clopper and Pearson) interval: 1.5% to 64.9%. That interval contains every price model in Section <a href="#sec-mr">4.5</a>, so the backtest supports the base case without ruling out the others.</p>
+<figure id="fig-bt">
+<img src="cartel-breaks-files/f4_backtest.png" alt="Chart. Each dot is a loan, started that month, that later defaults on actual Brent." width="1500" height="560" loading="lazy">
+<figcaption><strong>Figure 6:</strong> Each dot is a loan, started that month, that later defaults on actual Brent.</figcaption>
+</figure>
+<h3 data-number="4.4" id="do-breaks-matter-more-than-volatility-a-fair-test"><span class="header-section-number">4.4</span> Do breaks matter more than volatility? A fair test</h3>
+<p><strong>Yes. Breaks raise default risk even after giving the no-break model the same total volatility.</strong> Removing breaks lowers PD from 20.4% to 6.0%, but that comparison is unfair because it also removes variance. So we raise the no-break volatility from 30.8% to 38.2% a year, which gives both models the same five-year variance. PD is then 11.7%, still well below 20.4%. The difference is the shape: breaks give a long left tail (skewness <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>0.40 against <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>0.01, Figure <a href="#fig-fair">7</a>), and in the worst 1% of paths the lowest price is $16.88 with breaks against $23.77 without. A loan loses money in the tail, so a fatter left tail matters more than a wider middle. The same holds with no mean reversion: 57.9% with breaks against 47.0% with matched volatility.</p>
+<figure id="fig-fair">
+<img src="cartel-breaks-files/f5_fair_test.png" alt="Chart. Five-year price change with breaks (filled) and without breaks but with volatility raised to the same variance (line)." width="1300" height="640" loading="lazy">
+<figcaption><strong>Figure 7:</strong> Five-year price change with breaks (filled) and without breaks but with volatility raised to the same variance (line).</figcaption>
+</figure>
+<h3 data-number="4.5" id="sec-mr"><span class="header-section-number">4.5</span> Is mean reversion real?</h3>
+<p><strong>Not by the usual tests, and the answer changes PD more than anything else.</strong> Augmented Dickey and Fuller tests cannot reject a random walk for log Brent, with or without a trend (p = 0.60 and 0.24). The five-year variance is 0.47 times what a random walk with the same monthly variance would give, which points to mean reversion, but a bootstrap under a random walk produces a ratio this low 13% of the time. Removing the two collapse windows (17 months) shortens the half-life from 23 to 17 months. In a Dickey–Fuller test on the fitted trend regression, p falls from 0.25 with the collapses to 0.008 without them. (This test has no lags, so its full-sample p differs slightly from the augmented test’s 0.24.) So mean reversion looks real only once the collapses are taken out, because removing the falls while keeping the rebounds that followed them flatters it. The base case therefore keeps the collapses in. Table <a href="#tab-mr">5</a> shows how much this choice matters, at the 2019 start and at the latest price, $123.93 in Oct 2026.</p>
+<div id="tab-mr">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 5"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Price model</th>
+<th style="text-align: right;">PD, 2019 start</th>
+<th style="text-align: right;">PD, Oct 2026 start</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">no mean reversion (random walk)</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">57.9%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mean reversion to a fixed level</td>
+<td style="text-align: right;">56.9%</td>
+<td style="text-align: right;">71.2%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mean reversion to a rising trend (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">36.6%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rising trend, collapses removed</td>
+<td style="text-align: right;">5.0%</td>
+<td style="text-align: right;">11.3%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 5:</strong> Five-year PD under four price models. The fixed level is $65.37 (half-life 81 months). The rising trend puts the long-run price at $94.39 in 2019 and $136.71 in Oct 2026.</p>
+</div>
+<p><strong>This result is weaker than the base case suggests.</strong> The rising-trend model is the only one that matches the backtest, but it expects prices to keep growing about 5% a year, and in 2019 it put the long-run price well above the actual price. If prices stop rising, the default probability is closer to 58% than 20%.</p>
+<h3 data-number="4.6" id="does-the-hedge-strike-matter"><span class="header-section-number">4.6</span> Does the hedge strike matter?</h3>
+<p><strong>Hedging matters, but whether it is struck at spot or at the forward price changes PD by less than a point.</strong> We have no futures data, so we use the price model’s own expected price over the hedge period as the forward price, and test it 10% lower and higher. Table <a href="#tab-hedge">6</a> shows that hedging half of output for two years lowers PD from 24.3% to 20.4% in the base case, while moving the strike barely matters. The hedge covers only half of output for the first two years, and in the base case every default comes after the hedges end (median month 52).</p>
+<div id="tab-hedge">
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 6"><table>
+
+<thead>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<th style="text-align: right;">Model</th>
+<th colspan="5" style="text-align: center;">PD with hedge struck at</th>
+</tr><tr class="even">
+<th style="text-align: left;">Start, price model</th>
+<th style="text-align: right;">forward</th>
+<th style="text-align: right;">no hedge</th>
+<th style="text-align: right;">spot</th>
+<th style="text-align: right;">forward</th>
+<th style="text-align: right;">fwd <math><mrow><mo form="prefix" stretchy="false">−</mo><mn>10</mn><mi>%</mi></mrow></math></th>
+<th style="text-align: right;">fwd <math><mrow><mo form="prefix" stretchy="false">+</mo><mn>10</mn><mi>%</mi></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+
+
+<tr class="odd">
+<td style="text-align: left;">2019, rising trend (base)</td>
+<td style="text-align: right;">$73.06</td>
+<td style="text-align: right;">24.3%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">20.1%</td>
+<td style="text-align: right;">20.3%</td>
+<td style="text-align: right;">20.1%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2019, random walk</td>
+<td style="text-align: right;">$65.17</td>
+<td style="text-align: right;">60.3%</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">58.3%</td>
+<td style="text-align: right;">57.7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oct 2026, rising trend (base)</td>
+<td style="text-align: right;">$128.98</td>
+<td style="text-align: right;">41.3%</td>
+<td style="text-align: right;">36.6%</td>
+<td style="text-align: right;">36.4%</td>
+<td style="text-align: right;">37.0%</td>
+<td style="text-align: right;">36.2%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Oct 2026, random walk</td>
+<td style="text-align: right;">$125.48</td>
+<td style="text-align: right;">60.3%</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">58.3%</td>
+<td style="text-align: right;">57.7%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 6:</strong> Five-year PD by hedge strike. Forward: the model’s average expected price over the 24 hedged months.</p>
+</div>
+<h3 data-number="4.7" id="is-the-borrower-realistic"><span class="header-section-number">4.7</span> Is the borrower realistic?</h3>
+<p><strong>Recovery moves expected loss the most, and the cost inputs move PD by a few points each.</strong> Table <a href="#tab-sens">7</a> varies each input within its published range. Recovery runs from the 21% average in 2015 E&amp;P bankruptcies to the 98% that reserve-based loans recovered before 2015 [<a href="#ref-src11">11</a>], which moves EL from 16.1% to 0.4%. The lowest-cost region ($26) has PD 12.9%, the highest ($45) 23.2%. The cash buffer matters little: from 22.4% with a buffer of 10% of a year’s EBITDAX to 19.5% with 50%, because it only delays a default the price path has already set up. Figure <a href="#fig-tornado">8</a> ranks the inputs by how far they move PD: leverage at start moves it most (14% to 27%), interest rate least.</p>
+<figure id="fig-tornado">
+<img src="cartel-breaks-files/f11_tornado.png" alt="Chart. PD across each input’s tested range in Table 7, one at a time. Recovery is left out because it moves EL, not PD." width="1200" height="520" loading="lazy">
+<figcaption><strong>Figure 8:</strong> PD across each input’s tested range in Table <a href="#tab-sens">7</a>, one at a time. Recovery is left out because it moves EL, not PD.</figcaption>
+</figure>
+<div id="tab-sens">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 7"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: right;">PD</th>
+<th style="text-align: right;">EL</th>
+<th style="text-align: right;">DtB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">operating cost ($/bbl at $67.60 WTI)</td>
+<td style="text-align: left;">$26</td>
+<td style="text-align: right;">12.9%</td>
+<td style="text-align: right;">3.9%</td>
+<td style="text-align: right;">0.94</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">$41 (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">$43</td>
+<td style="text-align: right;">21.7%</td>
+<td style="text-align: right;">6.5%</td>
+<td style="text-align: right;">0.48</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">$45</td>
+<td style="text-align: right;">23.2%</td>
+<td style="text-align: right;">7.0%</td>
+<td style="text-align: right;">0.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sustaining capex ($/bbl at $67.60 WTI)</td>
+<td style="text-align: left;">$5</td>
+<td style="text-align: right;">19.4%</td>
+<td style="text-align: right;">5.8%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">$10 (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">$20</td>
+<td style="text-align: right;">23.8%</td>
+<td style="text-align: right;">7.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">output decline if capex stops</td>
+<td style="text-align: left;">6%</td>
+<td style="text-align: right;">17.7%</td>
+<td style="text-align: right;">5.3%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">35% (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">50%</td>
+<td style="text-align: right;">22.7%</td>
+<td style="text-align: right;">6.8%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">leverage at start (x EBITDAX)</td>
+<td style="text-align: left;">1.5x</td>
+<td style="text-align: right;">14.4%</td>
+<td style="text-align: right;">4.3%</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">2.5x (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">3.5x</td>
+<td style="text-align: right;">27.4%</td>
+<td style="text-align: right;">8.2%</td>
+<td style="text-align: right;">0.46</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">interest rate</td>
+<td style="text-align: left;">7%</td>
+<td style="text-align: right;">19.4%</td>
+<td style="text-align: right;">5.8%</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">9% (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">12%</td>
+<td style="text-align: right;">22.2%</td>
+<td style="text-align: right;">6.7%</td>
+<td style="text-align: right;">0.47</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cash buffer (share of a year’s EBITDAX)</td>
+<td style="text-align: left;">10%</td>
+<td style="text-align: right;">22.4%</td>
+<td style="text-align: right;">6.7%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">25% (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">50%</td>
+<td style="text-align: right;">19.5%</td>
+<td style="text-align: right;">5.8%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">recovery</td>
+<td style="text-align: left;">21%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">16.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">59%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">8.4%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">70% (base)</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">81%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">3.9%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">98%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">0.4%</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 7:</strong> One input at a time, base case otherwise. Costs are in $ per barrel at $67.60 WTI [<a href="#ref-src8">8</a>].</p>
+</div>
+<h3 data-number="4.8" id="a-portfolio-of-40-loans"><span class="header-section-number">4.8</span> A portfolio of 40 loans</h3>
+<p><strong>Spreading lending across producers lowers ordinary losses but not the worst ones, because every producer faces the same cartel.</strong> We simulate 10,000 price paths for the portfolio, fewer than the 20,000 for one loan because each path runs 40 loans. The 40 borrowers have operating costs spread evenly over the Dallas Fed’s regional range, $26 to $45 [<a href="#ref-src8">8</a>]. Breaks hit all of them at once. Their month-to-month price shocks are correlated by <span class="nb"><math><mi>ρ</mi></math>,</span> so <math><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow></math> is the single shared price and lower <math><mi>ρ</mi></math> stands for differences in location, crude quality and hedging. Each borrower keeps exactly the same price distribution, so EL stays near 5.2% and only the tail changes (Table <a href="#tab-port">8</a>, Figure <a href="#fig-port">9</a>). With one shared price, all 40 default together in 13.3% of paths. At <math><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math> the 95% loss falls from 30.0% to 19.1%, but the 99% loss is still 28.2% of lending. Both 99% figures sit at or near the 30% cap that fixed recovery imposes, so Section <a href="#sec-capital">5</a> repeats this with price-linked recovery. With no mean reversion EL rises to 16.4% and the 99% loss is 30.0% even at <span class="nb"><math><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math>.</span></p>
+<div id="tab-port">
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 8"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math><mi>ρ</mi></math></th>
+<th style="text-align: right;">EL</th>
+<th style="text-align: right;">95% loss</th>
+<th style="text-align: right;">99% loss</th>
+<th style="text-align: right;">UL (99% <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math> EL)</th>
+<th style="text-align: right;">mean defaults</th>
+<th style="text-align: right;">all 40 default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">5.2%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.8%</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">13.3%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">5.2%</td>
+<td style="text-align: right;">29.1%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.8%</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">4.0%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">5.1%</td>
+<td style="text-align: right;">26.2%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.9%</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">1.7%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">5.1%</td>
+<td style="text-align: right;">23.3%</td>
+<td style="text-align: right;">29.2%</td>
+<td style="text-align: right;">24.1%</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">0.8%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">5.1%</td>
+<td style="text-align: right;">19.1%</td>
+<td style="text-align: right;">28.2%</td>
+<td style="text-align: right;">23.1%</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">0.3%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 8:</strong> Portfolio losses as a share of total lending, over five years.</p>
+</div>
+<figure id="fig-port">
+<img src="cartel-breaks-files/f6_portfolio.png" alt="Chart. Chance that the portfolio loss is at least a given size, for three levels of price correlation." width="1500" height="620" loading="lazy">
+<figcaption><strong>Figure 9:</strong> Chance that the portfolio loss is at least a given size, for three levels of price correlation.</figcaption>
+</figure>
+<h2 data-number="5" id="sec-capital"><span class="header-section-number">5</span> Capital, pricing and return</h2>
+<p><strong>Defaults bunch after the hedge ends and at maturity, and once recovery falls with the oil price the loan needs 2.5 times the margin it earns.</strong></p>
+<p><strong>When defaults happen.</strong> Early defaults are rare in our simulations but not impossible. Across 8 runs of 20,000 paths (four price models, two start dates), the earliest default is in month 27, and no loan defaults while the hedge is on (Figure <a href="#fig-term">10</a>, Table <a href="#tab-term">9</a>). The reason is arithmetic. With half of output hedged at the starting price, the cash buffer runs out within 24 months only if oil averages below 29% of its starting price for the whole period, and within 14 months only below 22%. A path that falls that far that fast is possible, just rare enough not to appear here, and a model with a different buffer, hedge settlement or random seed can produce a few. Without the hedge, defaults start in month 6 and 24% of them come in the first two years. So the quiet first two years are a product of our loan design, and a real borrower could fail sooner. Risk then builds, and year five has the highest hazard because refinancing failures land at maturity: 8.4% of the 20.4% base PD. The average hazard of 4.55% a year gives a breakeven spread of 1.37% with fixed recovery and 2.20% with price-linked recovery. Under the random walk it is 5.19% and 9.40%.</p>
+<figure id="fig-term">
+<img src="cartel-breaks-files/f7_term_structure.png" alt="Chart. Cumulative PD by loan year. Shaded: the two hedged years." width="1200" height="600" loading="lazy">
+<figcaption><strong>Figure 10:</strong> Cumulative PD by loan year. Shaded: the two hedged years.</figcaption>
+</figure>
+<div id="tab-term">
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 9"><table>
+
+<thead>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<th colspan="3" style="text-align: center;">cumulative PD by year</th>
+<th colspan="3" style="text-align: center;">hazard in year</th>
+<th style="text-align: right;">average</th>
+<th style="text-align: right;">breakeven</th>
+</tr><tr class="even">
+<th style="text-align: left;">Price model, start</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">hazard</th>
+<th style="text-align: right;">spread</th>
+</tr>
+</thead>
+<tbody>
+
+
+<tr class="odd">
+<td style="text-align: left;">rising trend (base), 2019</td>
+<td style="text-align: right;">5.4%</td>
+<td style="text-align: right;">9.3%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">5.5%</td>
+<td style="text-align: right;">4.2%</td>
+<td style="text-align: right;">13.0%</td>
+<td style="text-align: right;">4.55%</td>
+<td style="text-align: right;">1.37%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rising trend, Oct 2026</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">17.0%</td>
+<td style="text-align: right;">36.6%</td>
+<td style="text-align: right;">10.5%</td>
+<td style="text-align: right;">8.1%</td>
+<td style="text-align: right;">27.0%</td>
+<td style="text-align: right;">9.11%</td>
+<td style="text-align: right;">2.73%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">random walk, 2019</td>
+<td style="text-align: right;">24.4%</td>
+<td style="text-align: right;">36.7%</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">27.9%</td>
+<td style="text-align: right;">17.8%</td>
+<td style="text-align: right;">40.8%</td>
+<td style="text-align: right;">17.30%</td>
+<td style="text-align: right;">5.19%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 9:</strong> PD term structure. No simulated defaults in years 1 and 2 (see text). Breakeven spread uses fixed recovery (70%).</p>
+</div>
+<p><strong>Capital.</strong> With fixed recovery the 99.9% loss is the 30% cap in every case, so economic capital is just the cap minus EL. That produces a false result: the random walk, the riskier model, needs less capital (13.6%) than the base case (24.9%), only because its higher EL is subtracted from the same cap. Price-linked recovery removes the cap. Then the 99.9% loss is 66.2% with one shared price and 59.6% with unrelated price shocks, and the tail measures order the models correctly (Table <a href="#tab-capital">10</a>, Figure <a href="#fig-port">9</a>).</p>
+<p><strong>Return.</strong> We assume a funding cost of 5% and a hurdle of 15%, so the 9% loan earns a 4% margin. With fixed recovery, RAROC is 12.0% and the margin needed is 4.76%, close to what the loan earns. With price-linked recovery, RAROC falls to 4.3% and the margin needed is 9.91%. Under the random walk RAROC is negative. RAROC moves with the funding assumption: from 6.1% at 4% funding to 2.5% at 6% (price-linked recovery, <span class="nb"><math><mrow><mi>ρ</mi><mo>=</mo><mn>0.5</mn></mrow></math>).</span> It stays below the hurdle across that range.</p>
+<div id="tab-capital">
+<div class="tbl wide" tabindex="0" role="group" aria-label="Table 10"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Price model</th>
+<th style="text-align: left;">Recovery</th>
+<th style="text-align: right;"><math><mi>ρ</mi></math></th>
+<th style="text-align: right;">EL</th>
+<th style="text-align: right;">VaR<math><msub><mrow></mrow><mn>99</mn></msub></math></th>
+<th style="text-align: right;">VaR<math><msub><mrow></mrow><mn>99.9</mn></msub></math></th>
+<th style="text-align: right;">ES<math><msub><mrow></mrow><mn>99.9</mn></msub></math></th>
+<th style="text-align: right;">EC</th>
+<th style="text-align: right;">RAROC</th>
+<th style="text-align: right;">Margin needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">fixed</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">5.2%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.8%</td>
+<td style="text-align: right;">11.9%</td>
+<td style="text-align: right;">4.76%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">fixed</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">5.1%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.9%</td>
+<td style="text-align: right;">12.0%</td>
+<td style="text-align: right;">4.76%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">fixed</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">5.1%</td>
+<td style="text-align: right;">28.2%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">24.9%</td>
+<td style="text-align: right;">12.0%</td>
+<td style="text-align: right;">4.76%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">price-linked</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">8.2%</td>
+<td style="text-align: right;">61.5%</td>
+<td style="text-align: right;">66.2%</td>
+<td style="text-align: right;">67.5%</td>
+<td style="text-align: right;">58.0%</td>
+<td style="text-align: right;">4.1%</td>
+<td style="text-align: right;">10.34%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">price-linked</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">8.1%</td>
+<td style="text-align: right;">56.9%</td>
+<td style="text-align: right;">63.3%</td>
+<td style="text-align: right;">64.7%</td>
+<td style="text-align: right;">55.2%</td>
+<td style="text-align: right;">4.3%</td>
+<td style="text-align: right;">9.91%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rising trend (base)</td>
+<td style="text-align: left;">price-linked</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">8.1%</td>
+<td style="text-align: right;">52.2%</td>
+<td style="text-align: right;">59.6%</td>
+<td style="text-align: right;">61.5%</td>
+<td style="text-align: right;">51.5%</td>
+<td style="text-align: right;">4.6%</td>
+<td style="text-align: right;">9.34%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">random walk</td>
+<td style="text-align: left;">fixed</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">16.4%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">13.6%</td>
+<td style="text-align: right;">5.3%</td>
+<td style="text-align: right;">5.32%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">random walk</td>
+<td style="text-align: left;">fixed</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">16.4%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">13.6%</td>
+<td style="text-align: right;">5.3%</td>
+<td style="text-align: right;">5.32%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">random walk</td>
+<td style="text-align: left;">price-linked</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">30.5%</td>
+<td style="text-align: right;">69.9%</td>
+<td style="text-align: right;">73.3%</td>
+<td style="text-align: right;">74.5%</td>
+<td style="text-align: right;">42.8%</td>
+<td style="text-align: right;"><math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>4.9%</td>
+<td style="text-align: right;">12.53%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">random walk</td>
+<td style="text-align: left;">price-linked</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">30.4%</td>
+<td style="text-align: right;">64.7%</td>
+<td style="text-align: right;">70.6%</td>
+<td style="text-align: right;">71.2%</td>
+<td style="text-align: right;">40.2%</td>
+<td style="text-align: right;"><math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>5.2%</td>
+<td style="text-align: right;">12.11%</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 10:</strong> Five-year portfolio loss measures for 40 loans, as shares of lending, with RAROC and the margin over funding needed for a 15% hurdle. Funding 5%, loan rate 9%.</p>
+</div>
+<h2 data-number="6" id="what-a-lender-should-do"><span class="header-section-number">6</span> What a lender should do</h2>
+<p><strong>The results point to five actions.</strong> These follow from the model and are not advice on any real loan.</p>
+<ol>
+<li><p><strong>Size debt on a price below spot when prices are high.</strong> At the Oct 2026 price of $123.93, sizing on the trailing five-year average ($85.22) instead of spot lowers PD from 36.6% to 25.1% in the base case and from 57.9% to 47.7% with no mean reversion (Table <a href="#tab-sizing">11</a>).</p></li>
+<li><p><strong>Stress test for a break, not just for volatility.</strong> Most defaults follow a break, and a break hurts more than the same variance spread evenly. A fall of about <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo></math>61% over 8 months is the base-case stress.</p></li>
+<li><p><strong>Price for the upper end of the break-rate and price-model ranges.</strong> Three breaks and an unproven mean reversion leave PD anywhere from 9% to 58%. A lender who prices only the base case is taking model risk it is not paid for.</p></li>
+<li><p><strong>Price the loan off capital, with recovery that falls in a downturn.</strong> At 9% the loan returns 4.3% on capital with price-linked recovery. Reaching a 15% hurdle needs a margin of about 10% over funding, or less debt. Fixed recovery hides this, because it caps the tail.</p></li>
+<li><p><strong>Do not count on diversification within oil.</strong> Going from one shared price to unrelated price shocks only cuts the 99.9% loss from 66.2% to 59.6%, so sector limits, hedging requirements and recovery protection do more than adding producers.</p></li>
+</ol>
+<div id="tab-sizing">
+<div class="tbl" tabindex="0" role="group" aria-label="Table 11"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Start, price model</th>
+<th style="text-align: left;">Sized at spot</th>
+<th style="text-align: left;">Trailing 5-year average</th>
+<th style="text-align: left;">80% of spot</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2019, rising trend (base)</td>
+<td style="text-align: left;">20.4% ($64.36)</td>
+<td style="text-align: left;">16.8% ($57.11)</td>
+<td style="text-align: left;">14.9% ($51.49)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2019, random walk</td>
+<td style="text-align: left;">57.9% ($64.36)</td>
+<td style="text-align: left;">53.8% ($57.11)</td>
+<td style="text-align: left;">50.7% ($51.49)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oct 2026, rising trend (base)</td>
+<td style="text-align: left;">36.6% ($123.93)</td>
+<td style="text-align: left;">25.1% ($85.22)</td>
+<td style="text-align: left;">26.8% ($99.14)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Oct 2026, random walk</td>
+<td style="text-align: left;">57.9% ($123.93)</td>
+<td style="text-align: left;">47.7% ($85.22)</td>
+<td style="text-align: left;">50.7% ($99.14)</td>
+</tr>
+</tbody>
+</table></div><p class="cap"><strong>Table 11:</strong> Five-year PD by the price the lender sizes debt on (that price in brackets).</p>
+</div>
+<h2 data-number="7" id="limits"><span class="header-section-number">7</span> Limits</h2>
+<ul>
+<li><p><strong>Three events.</strong> The break rate and fall size come from three events, and the monthly data contain only two of them. The intervals above show this, but they cannot capture a break unlike any of the three.</p></li>
+<li><p><strong>The price model is the biggest uncertainty.</strong> The base case assumes prices revert to a trend that rises about 5% a year, as they did from 1987 to 2026. Nothing guarantees that, and without it PD roughly triples.</p></li>
+<li><p><strong>Nominal prices and monthly averages.</strong> We use nominal monthly-average Brent, with no inflation adjustment; averaging smooths monthly moves. Costs are WTI-based shares applied to Brent.</p></li>
+<li><p><strong>No futures data.</strong> Hedges are struck at spot or at the model’s own forward price, not at traded futures prices.</p></li>
+<li><p><strong>An invented borrower.</strong> Operating costs, the decline rate, leverage limits and recoveries are tied to published figures, but sustaining capex, the interest rate, the cash buffer and the hedge are our assumptions. Sustaining capex, the interest rate and the cash buffer are tested in Table <a href="#tab-sens">7</a>; the hedge is tested in Table <a href="#tab-hedge">6</a>. Sections 3 and 4 use a fixed recovery, which flatters EL because recovery is lower in a downturn. Section <a href="#sec-capital">5</a> also uses the price-linked recovery, and the capital results depend on it.</p></li>
+<li><p><strong>Capital and return rest on assumptions.</strong> The funding cost, the hurdle and the price-linked recovery rule are ours. Capital uses a five-year horizon, stricter than the one-year horizon banks use, and 99.9% of 10,000 paths rests on the worst 10.</p></li>
+<li><p><strong>A simple default rule.</strong> Real loans are amended, extended or covered by revolving credit before they default, so payment defaults here likely come too early. Losses are not discounted.</p></li>
+<li><p><strong>The cartel link is one-way.</strong> Break dates come from history, not from the cartel model, which only sets the smallest fall and the demand threshold. The group model’s own limits [<a href="#ref-src1">1</a>] (two players, the $19 shadow cost) carry over.</p></li>
+</ul>
+<h2 class="unnumbered" id="use-of-ai">Use of AI</h2>
+<p>This project was built with the help of Claude, an AI assistant made by Anthropic. Claude wrote most of the Python code and drafted the text, working from my instructions. I set the research question and scope, chose which tests to run and which results to keep, and reviewed the code, the numbers and the sources. Every number, table and figure in the paper is produced by the code, not typed in by the AI. Any errors are mine.</p>
+<h2 class="unnumbered" id="sources">Sources</h2>
+<p class="ref" id="ref-src1"><span>[1]</span> <span>K.P. To, R. Closs-Riedel, F. Eccles and B. Kakiz, How reporting delays affect oil producers’ decisions in OPEC+: a two-producer delay model, Math 377 final project, University of Victoria, 2026.</span></p>
+<p class="ref" id="ref-src2"><span>[2]</span> <span>U.S. Energy Information Administration, Europe Brent spot price FOB (RBRTE), monthly. <a href="https://www.eia.gov/dnav/pet/hist/RBRTEM.htm" target="_blank" rel="noopener" class="uri">https://www.eia.gov/dnav/pet/hist/RBRTEM.htm</a></span></p>
+<p class="ref" id="ref-src3"><span>[3]</span> <span>BP, Statistical Review of World Energy, Brent dated prices 1985 to 1987 (as used in [<a href="#ref-src1">1</a>]). <a href="https://www.energyinst.org/statistical-review" target="_blank" rel="noopener" class="uri">https://www.energyinst.org/statistical-review</a></span></p>
+<p class="ref" id="ref-src4"><span>[4]</span> <span>J.M. Griffin and W.S. Neilson, The 1985–86 oil price collapse and afterwards: what does game theory add?, Economic Inquiry 32 (4) (1994) 543–561.</span></p>
+<p class="ref" id="ref-src5"><span>[5]</span> <span>OPEC, OPEC 166th Meeting concludes, press release, 27 November 2014. <a href="https://www.opec.org/pr-detail/84-27-nov-2014.html" target="_blank" rel="noopener" class="uri">https://www.opec.org/pr-detail/84-27-nov-2014.html</a></span></p>
+<p class="ref" id="ref-src6"><span>[6]</span> <span>Oil &amp; Gas Journal, OPEC+ fails to reach a deal, oil price plunges, 6 March 2020. <a href="https://www.ogj.com/general-interest/economics-markets/article/14169278/opec-fails-to-reach-a-deal-oil-price-plunges" target="_blank" rel="noopener" class="uri">https://www.ogj.com/general-interest/economics-markets/article/14169278/opec-fails-to-reach-a-deal-oil-price-plunges</a></span></p>
+<p class="ref" id="ref-src7"><span>[7]</span> <span>U.S. EIA, OPEC shift to maintain market share will cause global inventory increases and lower prices, Today in Energy, 16 March 2020. <a href="https://www.eia.gov/todayinenergy/detail.php?id=43175" target="_blank" rel="noopener" class="uri">https://www.eia.gov/todayinenergy/detail.php?id=43175</a></span></p>
+<p class="ref" id="ref-src8"><span>[8]</span> <span>Federal Reserve Bank of Dallas, Dallas Fed Energy Survey, first quarter 2025. <a href="https://www.dallasfed.org/research/surveys/des/2025/2501" target="_blank" rel="noopener" class="uri">https://www.dallasfed.org/research/surveys/des/2025/2501</a>; news release <a href="https://www.dallasfed.org/news/releases/2025/nr250326energy" target="_blank" rel="noopener" class="uri">https://www.dallasfed.org/news/releases/2025/nr250326energy</a></span></p>
+<p class="ref" id="ref-src9"><span>[9]</span> <span>Federal Reserve Bank of Dallas, Dallas Fed Energy Survey news release, 25 March 2026. <a href="https://www.dallasfed.org/news/releases/2026/nr260325des" target="_blank" rel="noopener" class="uri">https://www.dallasfed.org/news/releases/2026/nr260325des</a></span></p>
+<p class="ref" id="ref-src10"><span>[10]</span> <span>International Energy Agency, The Implications of Oil and Gas Field Decline Rates, 2025. <a href="https://www.iea.org/reports/the-implications-of-oil-and-gas-field-decline-rates" target="_blank" rel="noopener" class="uri">https://www.iea.org/reports/the-implications-of-oil-and-gas-field-decline-rates</a>; tight oil and conventional figures as reported by the Energy Institute, <a href="https://knowledge.energyinst.org/new-energy-world/article?id=139869" target="_blank" rel="noopener" class="uri">https://knowledge.energyinst.org/new-energy-world/article?id=139869</a></span></p>
+<p class="ref" id="ref-src11"><span>[11]</span> <span>Moody’s Investors Service study of 2015 E&amp;P bankruptcies, as reported by Natural Gas Intelligence. <a href="https://www.naturalgasintel.com/?p=107442" target="_blank" rel="noopener" class="uri">https://www.naturalgasintel.com/?p=107442</a></span></p>
+<p class="ref" id="ref-src12"><span>[12]</span> <span>S&amp;P Global Ratings, From crisis to crisis: a lookback at actual recoveries and recovery ratings from the Great Recession to the pandemic, 8 October 2020. <a href="https://www.spglobal.com/ratings/en/research/articles/201008-from-crisis-to-crisis-a-lookback-at-actual-recoveries-and-recovery-ratings-from-the-great-recession-to-the-p-11636217" target="_blank" rel="noopener" class="uri">https://www.spglobal.com/ratings/en/research/articles/201008-from-crisis-to-crisis-a-lookback-at-actual-recoveries-and-recovery-ratings-from-the-great-recession-to-the-p-11636217</a></span></p>
+<p class="ref" id="ref-src13"><span>[13]</span> <span>Berry Corporation, credit facility (total debt to EBITDAX not more than 3.00x). <a href="https://ir.bry.com/node/17096/html" target="_blank" rel="noopener" class="uri">https://ir.bry.com/node/17096/html</a></span></p>
+<p class="ref" id="ref-src14"><span>[14]</span> <span>Range Resources, amended and restated credit agreement, 2022 (3.75x outside investment grade). <a href="https://ir.rangeresources.com/static-files/7a1e5fd9-0be1-4a63-b14e-e7d1af4bd38f" target="_blank" rel="noopener" class="uri">https://ir.rangeresources.com/static-files/7a1e5fd9-0be1-4a63-b14e-e7d1af4bd38f</a></span></p>
+<p class="ref" id="ref-src15"><span>[15]</span> <span>A. Azar, Reserve Base Lending and the Outlook for Shale Oil and Gas Finance, Columbia Center on Global Energy Policy, 2017 (pp. 14 to 23). <a href="https://www.energypolicy.columbia.edu/sites/default/files/energy/CGEPReserveBaseLendingAndTheOutlookForShaleOilAndGasFinance.pdf" target="_blank" rel="noopener" class="uri">https://www.energypolicy.columbia.edu/sites/default/files/energy/CGEPReserveBaseLendingAndTheOutlookForShaleOilAndGasFinance.pdf</a></span></p>
+
+</article>
+</main>
+<footer class="contact slim">
+  <div class="wrap">
+    <p>© 2026 Bradley Kakiz <a href="../#research">Back to research</a> <a class="next" href="germany-inflation.html">Next paper: Inflation in Germany</a></p>
+  </div>
+</footer>
+<script src="../js/paper.js" defer></script>
+</body>
+</html>
